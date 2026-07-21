@@ -15,6 +15,12 @@ const NAV_ITEMS = [
     icon: "◉",
     roles: ["Administrador", "Personal"],
   },
+  {
+  to: "/favoritos",
+  label: "Favoritos",
+  icon: "♡",
+  roles: ["Administrador", "Personal"],
+  },
   { to: "/tutores", label: "Tutores", icon: "◈", roles: ["Administrador"] },
   {
     to: "/salas",

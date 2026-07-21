@@ -8,6 +8,9 @@ export const crearNino         = (data)      => api.post('/ninos/', data)
 export const editarNino        = (id, data)  => api.patch(`/ninos/${id}/`, data)
 export const eliminarNino      = (id)        => api.delete(`/ninos/${id}/`)
 export const buscarNinos       = (q)         => api.get('/ninos/buscar/', { params: { q } })
+export const getFavoritos = () => api.get("/ninos/favoritos/");
+
+export const cambiarFavorito = (id) => api.patch(`/ninos/${id}/favorito/`);
 
 // Exclusivas del trabajo 2
 export const actualizarNino    = (id, data)  => api.put(`/ninos/${id}/`, data)

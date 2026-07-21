@@ -5,21 +5,21 @@ import GraficoPagos from './GraficoPagos'
 import styles from './Dashboard.module.css'
 
 const TARJETAS = [
-  { key: 'total_ninos',    label: 'Niños activos',    icon: '◉', color: 'blue'  },
-  { key: 'asistencia_hoy', label: 'Asistencia hoy',   icon: '◷', color: 'green' },
-  { key: 'pagos_mes',      label: 'Pagos este mes',    icon: '◎', color: 'amber' },
-  { key: 'alertas_salud',  label: 'Alertas de salud',  icon: '♥', color: 'red'   },
+  { key: 'total_ninos', label: 'Niños activos', icon: '◉', color: 'blue' },
+  { key: 'asistencia_hoy', label: 'Asistencia hoy', icon: '◷', color: 'green' },
+  { key: 'pagos_mes', label: 'Pagos este mes', icon: '◎', color: 'amber' },
+  { key: 'alertas_salud', label: 'Alertas de salud', icon: '♥', color: 'red' },
 ]
 
 const ACCESOS = [
-  { label: 'Niños',       path: '/ninos',      icon: '◉' },
-  { label: 'Tutores',     path: '/tutores',    icon: '◈' },
-  { label: 'Asistencia',  path: '/asistencia', icon: '◷' },
-  { label: 'Salud',       path: '/salud',      icon: '♥' },
-  { label: 'Servicios',   path: '/servicios',  icon: '◆' },
-  { label: 'Pagos',       path: '/pagos',      icon: '◎' },
-  { label: 'Salas',       path: '/salas',      icon: '▦' },
-  { label: 'Actividades', path: '/actividades',icon: '★' },
+  { label: 'Niños', path: '/ninos', icon: '◉' },
+  { label: 'Tutores', path: '/tutores', icon: '◈' },
+  { label: 'Asistencia', path: '/asistencia', icon: '◷' },
+  { label: 'Salud', path: '/salud', icon: '♥' },
+  { label: 'Servicios', path: '/servicios', icon: '◆' },
+  { label: 'Pagos', path: '/pagos', icon: '◎' },
+  { label: 'Salas', path: '/salas', icon: '▦' },
+  { label: 'Actividades', path: '/actividades', icon: '★' },
 ]
 
 export default function DashboardAdmin() {
@@ -34,12 +34,14 @@ export default function DashboardAdmin() {
   }, [])
 
   const hoy = new Date().toLocaleDateString('es-BO', {
-    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
   })
 
   return (
     <div className={styles.page}>
-
       <div className={styles.pageHeader}>
         <div>
           <h1 className={styles.pageTitle}>Panel de administración</h1>
@@ -50,12 +52,12 @@ export default function DashboardAdmin() {
 
       {/* Tarjetas resumen */}
       <div className={styles.cards}>
-        {TARJETAS.map(t => (
+        {TARJETAS.map((t) => (
           <div key={t.key} className={`${styles.card} ${styles[t.color]}`}>
             <div className={styles.cardIcon}>{t.icon}</div>
             <div className={styles.cardBody}>
               <span className={styles.cardValue}>
-                {loading ? '—' : (resumen?.[t.key] ?? 0)}
+                {loading ? '—' : resumen?.[t.key] ?? 0}
               </span>
               <span className={styles.cardLabel}>{t.label}</span>
             </div>
@@ -64,21 +66,23 @@ export default function DashboardAdmin() {
       </div>
 
       <div className={styles.grid2}>
-
         {/* Gráfico de pagos */}
         <div className={styles.chartCard}>
           <div className={styles.chartHeader}>
             <h2 className={styles.chartTitle}>Pagos del mes</h2>
             <span className={styles.chartSub}>
               {new Date().toLocaleDateString('es-BO', {
-                month: 'long', year: 'numeric'
+                month: 'long',
+                year: 'numeric',
               })}
             </span>
           </div>
-          {loading
-            ? <div className={styles.chartPlaceholder}>Cargando...</div>
-            : <GraficoPagos datos={resumen?.pagos_grafico ?? []} />
-          }
+
+          {loading ? (
+            <div className={styles.chartPlaceholder}>Cargando...</div>
+          ) : (
+            <GraficoPagos datos={resumen?.pagos_grafico ?? []} />
+          )}
         </div>
 
         {/* Ocupación de salas */}
@@ -86,19 +90,58 @@ export default function DashboardAdmin() {
           <div className={styles.chartHeader}>
             <h2 className={styles.chartTitle}>Ocupación de salas</h2>
           </div>
-          {loading
-            ? <div className={styles.chartPlaceholder}>Cargando...</div>
-            : <OcupacionSalas datos={resumen?.salas ?? []} />
-          }
+
+          {loading ? (
+            <div className={styles.chartPlaceholder}>Cargando...</div>
+          ) : (
+            <OcupacionSalas datos={resumen?.salas ?? []} />
+          )}
         </div>
 
+                {/* Próximos cumpleaños */}
+        <div className={styles.chartCard}>
+          <div className={styles.chartHeader}>
+            <h2 className={styles.chartTitle}>🎂 Próximos cumpleaños</h2>
+          </div>
+
+          {loading ? (
+            <div className={styles.chartPlaceholder}>Cargando...</div>
+          ) : resumen?.proximos_cumpleanios?.length ? (
+            <div>
+              {resumen.proximos_cumpleanios.map((nino) => (
+                <div className={styles.birthdayCard} key={nino.id_nino}>
+                  <div className={styles.birthdayHeader}>
+                    <div className={styles.birthdayName}>
+                      {nino.dias === 0 ? "🎉" : "🎂"} {nino.nombre}
+                    </div>
+
+                    <span className={styles.birthdayDate}>
+                      📅 {nino.fecha}
+                    </span>
+                  </div>
+
+                  <div className={styles.birthdayInfo}>
+                    {nino.dias === 0
+                      ? "Hoy es su cumpleaños 🎊"
+                      : `Faltan ${nino.dias} día${nino.dias !== 1 ? "s" : ""}`}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className={styles.empty}>
+              No hay cumpleaños durante los próximos 7 días.
+            </p>
+          )}
+        </div>
       </div>
 
       {/* Accesos rápidos */}
       <div className={styles.section}>
         <h2 className={styles.sectionTitle}>Accesos rápidos</h2>
+
         <div className={styles.accesos}>
-          {ACCESOS.map(a => (
+          {ACCESOS.map((a) => (
             <button
               key={a.path}
               className={styles.accesoBtn}
@@ -110,36 +153,45 @@ export default function DashboardAdmin() {
           ))}
         </div>
       </div>
-
     </div>
   )
 }
+        function OcupacionSalas({ datos }) {
+            if (!datos.length) {
+                return <p className={styles.empty}>Sin datos de salas.</p>
+          }
 
-function OcupacionSalas({ datos }) {
-  if (!datos.length) return (
-    <p className={styles.empty}>Sin datos de salas.</p>
-  )
   return (
     <div className={styles.salasList}>
-      {datos.map(s => {
+      {datos.map((s) => {
         const pct = Math.min(
-          Math.round((s.ocupacion / s.cupo_max) * 100), 100
+          Math.round((s.ocupacion / s.cupo_max) * 100),
+          100
         )
-        const color = pct >= 90 ? '#E24B4A' : pct >= 70 ? '#BA7517' : '#1D9E75'
+
+        const color =
+          pct >= 90 ? '#E24B4A' : pct >= 70 ? '#BA7517' : '#1D9E75'
+
         return (
           <div key={s.id_sala} className={styles.salaItem}>
             <div className={styles.salaHeader}>
               <span className={styles.salaNombre}>{s.nombre}</span>
+
               <span className={styles.salaCount}>
                 {s.ocupacion}/{s.cupo_max}
               </span>
             </div>
+
             <div className={styles.barBg}>
               <div
                 className={styles.barFill}
-                style={{ width: `${pct}%`, background: color }}
+                style={{
+                  width: `${pct}%`,
+                  background: color,
+                }}
               />
             </div>
+
             <span className={styles.salaPct}>{pct}%</span>
           </div>
         )

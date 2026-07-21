@@ -304,3 +304,43 @@
 
 .empty       { font-size: 13px; color: var(--color-text-muted); padding: 8px 0; }
 .loadingPage { padding: 40px; text-align: center; color: var(--color-text-muted); }
+
+/* ===== Próximos cumpleaños ===== */
+
+.birthdayCard{
+    background:#fafafa;
+    border:1px solid #ececec;
+    border-radius:12px;
+    padding:14px;
+    margin-bottom:12px;
+    transition:.2s ease;
+}
+
+.birthdayCard:hover{
+    background:#ffffff;
+    box-shadow:0 4px 10px rgba(0,0,0,.06);
+}
+
+.birthdayHeader{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:8px;
+}
+
+.birthdayName{
+    font-size:16px;
+    font-weight:700;
+    color:#1f2937;
+}
+
+.birthdayDate{
+    color:#6b7280;
+    font-size:14px;
+}
+
+.birthdayInfo{
+    color:#d97706;
+    font-weight:600;
+    font-size:14px;
+}

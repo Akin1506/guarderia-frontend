@@ -3,10 +3,12 @@ import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import {
   getNinos,
+  getFavoritos,
   eliminarNino,
   getTutoresNino,
   getPersonasAutorizadas,
   getSalas,
+  cambiarFavorito,
 } from "../../api/ninosApi";
 import styles from "./Ninos.module.css";
 
@@ -104,8 +106,8 @@ function extraerMensajeError(error) {
 }
 
 // ─── Componente principal ─────────────────────────────────────────────────────
-export default function NinosList() {
-  const navigate = useNavigate();
+  export default function NinosList({ soloFavoritos = false }) {  
+      const navigate = useNavigate();
 
   const [ninos, setNinos] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -130,8 +132,11 @@ export default function NinosList() {
   const cargarNinos = useCallback(async () => {
     try {
       setLoading(true);
-      const { data } = await getNinos();
-      setNinos(data.results ?? data);
+      const { data } = soloFavoritos
+         ? await getFavoritos()
+         : await getNinos();
+
+setNinos(data.results ?? data);
     } catch (error) {
       await Swal.fire({
         icon: "error",
@@ -142,7 +147,7 @@ export default function NinosList() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [soloFavoritos]);
 
   useEffect(() => {
     cargarNinos();
@@ -253,12 +258,42 @@ export default function NinosList() {
     }
   };
 
+  const handleFavorito = async (nino) => {
+  try {
+   await cambiarFavorito(nino.id_nino);
+
+if (soloFavoritos) {
+    await cargarNinos();
+    return;
+}
+
+setNinos((prev) =>
+    prev.map((item) =>
+        item.id_nino === nino.id_nino
+            ? {
+                  ...item,
+                  favorito: !item.favorito,
+              }
+            : item
+    )
+);
+  } catch (error) {
+    Swal.fire({
+      icon: "error",
+      title: "Error",
+      text: "No se pudo actualizar el favorito.",
+    });
+  }
+};
+
   return (
     <div className={styles.page}>
       {/* Encabezado */}
       <div className={styles.pageHeader}>
         <div>
-          <h1 className={styles.pageTitle}>Niños</h1>
+          <h1 className={styles.pageTitle}>
+               {soloFavoritos ? "Favoritos" : "Niños"}
+          </h1>
           <p
             style={{
               margin: "4px 0 0",
@@ -266,7 +301,9 @@ export default function NinosList() {
               fontSize: 14,
             }}
           >
-            Administra los niños registrados en el sistema.
+            {soloFavoritos
+            ? "Niños marcados como favoritos."
+            : "Administra los niños registrados en el sistema."}
           </p>
         </div>
         <button
@@ -297,30 +334,49 @@ export default function NinosList() {
         <table className={styles.table}>
           <thead>
             <tr>
-              <th>Niño</th>
+            <th style={{ width: "60px", textAlign: "center" }}>❤️</th>
+             <th>Niño</th>
               <th>Fecha de nacimiento</th>
-              <th>Edad</th>
-              <th>Estado</th>
-              <th>Acciones</th>
-            </tr>
+                <th>Edad</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+             </tr>
           </thead>
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={5} className={styles.empty}>
+                <td colSpan={6} className={styles.empty}>
                   Cargando...
                 </td>
               </tr>
             )}
             {!loading && !ninosFiltrados.length && (
               <tr>
-                <td colSpan={5} className={styles.empty}>
+                <td colSpan={6} className={styles.empty}>
                   No se encontraron niños.
                 </td>
               </tr>
             )}
             {ninosFiltrados.map((n) => (
               <tr key={n.id_nino}>
+                <td style={{ textAlign: "center" }}>
+  <button
+    onClick={() => handleFavorito(n)}
+    style={{
+      background: "none",
+      border: "none",
+      cursor: "pointer",
+      fontSize: "22px",
+    }}
+    title={
+      n.favorito
+        ? "Quitar de favoritos"
+        : "Agregar a favoritos"
+    }
+  >
+    {n.favorito ? "❤️" : "🤍"}
+  </button>
+</td>
                 <td>
                   <div className={styles.ninoCell}>
                     <div className={styles.avatar}>

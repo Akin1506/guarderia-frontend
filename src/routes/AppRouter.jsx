@@ -26,6 +26,7 @@ import BitacoraPage from "../pages/auditoria/BitacoraPage";
 import CamarasPage from "../pages/camaras/CamarasPage";
 import ConfiguracionPage from "../pages/configuracion/ConfiguracionPage";
 
+
 export default function AppRouter() {
   return (
     <Routes>
@@ -39,6 +40,10 @@ export default function AppRouter() {
           <Route path="/dashboard" element={<Dashboard />} />
 
           <Route path="/ninos" element={<NinosList />} />
+          <Route
+              path="/favoritos"
+              element={<NinosList soloFavoritos={true} />}
+            />
           <Route path="/ninos/nuevo" element={<NinosForm />} />
           <Route path="/ninos/:id/editar" element={<NinosForm />} />
 
