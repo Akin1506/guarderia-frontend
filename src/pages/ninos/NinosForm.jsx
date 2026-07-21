@@ -110,6 +110,9 @@ export default function NinosForm() {
           foto: nino.foto ?? "",
         });
         setFotoPreview(nino.foto ?? null);
+        setSalaElegida(
+        nino.sala_actual?.id_sala?.toString() || ""
+        );
         setTutores(t.data);
         setPersonas(p.data.results ?? p.data);
       })
@@ -402,7 +405,7 @@ export default function NinosForm() {
             >
               <option value="">— Sin asignar —</option>
               {salas.map((s) => (
-                <option key={s.id_sala} value={s.id_sala}>
+                <option key={s.id_sala} value={String(s.id_sala)}>
                   {s.nombre} ({s.edad_min}–{s.edad_max} años) ·{" "}
                   {s.cupo_disponible} lugares disponibles
                 </option>
