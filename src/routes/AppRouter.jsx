@@ -25,6 +25,7 @@ import BackupPage from "../pages/backup/BackupPage";
 import BitacoraPage from "../pages/auditoria/BitacoraPage";
 import CamarasPage from "../pages/camaras/CamarasPage";
 import ConfiguracionPage from "../pages/configuracion/ConfiguracionPage";
+import MensajesPage from "../pages/mensajes/MensajesPage";
 
 
 export default function AppRouter() {
@@ -50,6 +51,8 @@ export default function AppRouter() {
           <Route path="/tutores" element={<TutoresList />} />
           <Route path="/tutores/nuevo" element={<TutoresForm />} />
           <Route path="/tutores/:id/editar" element={<TutoresForm />} />
+
+          <Route path="/mensajes" element={<MensajesPage />} />
 
           <Route path="/asistencia" element={<AsistenciaList />} />
           <Route path="/asistencia/nuevo" element={<AsistenciaForm />} />
